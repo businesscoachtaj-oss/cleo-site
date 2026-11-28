@@ -200,7 +200,7 @@
     <p class="lead">The things families ask us most.</p>
     <details><summary>What is Cleo?</summary><p>Cleo is a family app made in Australia. It keeps your household in one place: the family calendar, school dates, the dinner plan, jobs and chores, the kids, and the people who help at home.</p></details>
     <details><summary>When can I use it?</summary><p>Cleo is launching in Australia first. Join the waitlist and we will email you as soon as it opens.</p></details>
-    <details><summary>What do founding families get?</summary><p>The first 100 families on the waitlist get 3 months of Executive Household free. The 3 months start when you make your household.</p></details>
+    <details><summary>What do I get if I sign up before 31 December?</summary><p>Everyone who joins the waitlist before 31 December 2026 unlocks a three-month trial of Executive Household. Your 3 months start when you make your household in the Cleo app, not the day you sign up.</p></details>
     <details><summary>Do my kids need a phone number or email?</summary><p>No. A parent pairs their device with a code, and they sign in with a 4 number PIN. You decide who they can message.</p></details>
     <details><summary>Who can see what?</summary><p>Parents see everything in the household. Family, friends and staff see only what you share with them, and staff see only their own work records. Each child sees their own simple view.</p></details>
     <details><summary>How does Cleo find dates in school emails and notes?</summary><p>Forward an email to your family&#x27;s Cleo address, or scan a photo or PDF in the app. Cleo uses Claude, an AI from Anthropic, to read it and find the dates. Nothing goes on your calendar until a parent checks it and taps add.</p></details>
@@ -229,21 +229,11 @@
   var source = (new URLSearchParams(location.search).get("src") || "site").slice(0, 40);
   var badges = document.querySelectorAll(".spots");
 
-  // How many founding spots are left. The badge quietly disappears once they are gone.
-  fetch(URL_ + "/rest/v1/rpc/waitlist_founding_left", { method: "POST", headers: H, body: "{}" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (left) {
-      left = Number(left);
-      if (!isFinite(left)) return;
-      badges.forEach(function (b) {
-        if (left > 0) b.textContent = "Founding families · " + left + " of 100 spots left";
-        else b.hidden = true;
-      });
-      document.querySelectorAll(".spots-left").forEach(function (s) {
-        s.textContent = left > 0 ? " " + left + " spots left." : "";
-      });
-    })
-    .catch(function () {});
+  // The trial offer (28 Nov 2026): sign up before 31 December 2026, Sydney time, for a three-month trial of
+  // Executive Household. After that, the offer lines hide themselves.
+  if (Date.now() >= Date.parse("2027-01-01T00:00:00+11:00")) {
+    document.querySelectorAll(".spots, .founding-note, .trial-copy").forEach(function (el) { el.hidden = true; });
+  }
 
   document.querySelectorAll("form.joinform").forEach(function (form) {
     var note = form.parentNode.querySelector(".note");
@@ -263,11 +253,11 @@
           if (res.status === "busy") { say("Lots of people are joining right now. Please try again in a minute.", true); return; }
           form.hidden = true;
           if (res.status === "already") say("You're already on the list. We'll email you when Cleo opens.");
-          else if (res.founding) say("You're a founding family. 3 months of Executive Household free when Cleo opens. We'll email you.");
+          else if (res.founding) say("Your three-month Executive Household trial is saved. It starts when you set up your household in the Cleo app. We'll email you.");
           else say("You're on the list. We'll email you when Cleo opens.");
         })
         .catch(function () { say("Something went wrong on our end. Please try again.", true); })
-        .then(function () { button.disabled = false; button.textContent = "Save my spot"; });
+        .then(function () { button.disabled = false; button.textContent = "Claim my trial"; });
     });
     void original;
   });

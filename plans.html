@@ -247,12 +247,12 @@
         </ul>
       </div>
     </div>
-    <p class="founding-note">Founding families get 3 months of Executive Household free.<span class="spots-left"></span></p>
+    <p class="founding-note">Sign up before 31 December 2026 and unlock a three-month trial of Executive Household.</p>
   </div>
 </section>
 <main class="page">
   <div class="wrap">
-    <div class="card"><h2>Founding families</h2><p>The first 100 families on the waitlist get 3 months of Executive Household free when Cleo opens. Your 3 months start when you make your household, not before.</p><p><a href="/#join">Save your spot</a></p></div>
+    <div class="card trial-copy"><h2>Sign up before 31 December</h2><p>Join the waitlist before 31 December 2026 and unlock a three-month trial of Executive Household. Your 3 months start when you make your household in the Cleo app, not before.</p><p><a href="/#join">Claim my trial</a></p></div>
     <div class="card"><h2>Good to know</h2><ul><li>Monthly plans renew each month and yearly plans each year, until you cancel.</li><li>Cancel any time from the web. You keep everything you made, and go back to Free at the end of what you paid for.</li><li>Kids, grandparents and the nanny never pay. One household plan covers everyone in it.</li></ul></div>
   </div>
 </main>
@@ -274,21 +274,11 @@
   var source = (new URLSearchParams(location.search).get("src") || "site").slice(0, 40);
   var badges = document.querySelectorAll(".spots");
 
-  // How many founding spots are left. The badge quietly disappears once they are gone.
-  fetch(URL_ + "/rest/v1/rpc/waitlist_founding_left", { method: "POST", headers: H, body: "{}" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (left) {
-      left = Number(left);
-      if (!isFinite(left)) return;
-      badges.forEach(function (b) {
-        if (left > 0) b.textContent = "Founding families · " + left + " of 100 spots left";
-        else b.hidden = true;
-      });
-      document.querySelectorAll(".spots-left").forEach(function (s) {
-        s.textContent = left > 0 ? " " + left + " spots left." : "";
-      });
-    })
-    .catch(function () {});
+  // The trial offer (28 Nov 2026): sign up before 31 December 2026, Sydney time, for a three-month trial of
+  // Executive Household. After that, the offer lines hide themselves.
+  if (Date.now() >= Date.parse("2027-01-01T00:00:00+11:00")) {
+    document.querySelectorAll(".spots, .founding-note, .trial-copy").forEach(function (el) { el.hidden = true; });
+  }
 
   document.querySelectorAll("form.joinform").forEach(function (form) {
     var note = form.parentNode.querySelector(".note");
@@ -308,11 +298,11 @@
           if (res.status === "busy") { say("Lots of people are joining right now. Please try again in a minute.", true); return; }
           form.hidden = true;
           if (res.status === "already") say("You're already on the list. We'll email you when Cleo opens.");
-          else if (res.founding) say("You're a founding family. 3 months of Executive Household free when Cleo opens. We'll email you.");
+          else if (res.founding) say("Your three-month Executive Household trial is saved. It starts when you set up your household in the Cleo app. We'll email you.");
           else say("You're on the list. We'll email you when Cleo opens.");
         })
         .catch(function () { say("Something went wrong on our end. Please try again.", true); })
-        .then(function () { button.disabled = false; button.textContent = "Save my spot"; });
+        .then(function () { button.disabled = false; button.textContent = "Claim my trial"; });
     });
     void original;
   });
