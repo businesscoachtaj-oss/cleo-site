@@ -272,7 +272,17 @@
   var URL_ = "https://brqxjwjkdycligqfmjxv.supabase.co";
   var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJycXhqd2prZHljbGlncWZtanh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5NjcwNzQsImV4cCI6MjEwNzU0MzA3NH0.gMw1RR_zqeFQUIDB7IsZoNxtj4nWLlzSbFvnlDdz31Y";
   var H = { "Content-Type": "application/json", "apikey": KEY, "Authorization": "Bearer " + KEY };
-  var source = (new URLSearchParams(location.search).get("src") || "site").slice(0, 40);
+  // Which link the visitor came from (?src=dreamnannies). Kept in this browser for 90 days, so the tag is still
+  // there when they move to another page, or come back another day to sign up.
+  var source = (function () {
+    var fromLink = (new URLSearchParams(location.search).get("src") || "").trim().slice(0, 40);
+    try {
+      if (fromLink) { localStorage.setItem("cleo-src", JSON.stringify({ s: fromLink, t: Date.now() })); return fromLink; }
+      var kept = JSON.parse(localStorage.getItem("cleo-src") || "null");
+      if (kept && kept.s && Date.now() - kept.t < 90 * 86400000) return String(kept.s).slice(0, 40);
+    } catch (e) {}
+    return fromLink || "site";
+  })();
   var badges = document.querySelectorAll(".spots");
 
   // The trial offer (28 Nov 2026): sign up before 31 December 2026, Sydney time, for a three-month trial of
